@@ -1,10 +1,10 @@
-// Retroactive revaluation. NOT IMPLEMENTED HERE, on purpose, and this file says why rather than
-// not existing -- a missing module reads like an oversight, and this is the opposite of one.
+// Retroactive revaluation. NOT IMPLEMENTED in this distribution. The module gives the operation a
+// named entry point that states its requirements and raises.
 //
 // Everything the rest of the engine does is a pure function of (events, price list, asOf). This is
 // the one operation that is not: it compares a valuation against money that has already left the
 // building, and emits the difference. That makes it the hard core, and it is hard for four
-// reasons that are worth writing down before anyone starts:
+// reasons, recorded here because they constrain the implementation:
 //
 //   1. THE UNIT IS THE PARTITION, NOT THE EVENT. Tiers, allowances, caps and commitments make a
 //      charge depend on the running aggregate, so correcting a rate that touches the third event
@@ -32,12 +32,12 @@
 //
 //   sum(charges) + sum(adjustments) == valuation under the current view of the price list
 //
-// And the decision that is not the algorithm's to make: when a revaluation produces a NEGATIVE
-// adjustment against a period that was already invoiced, this engine emits a CREDIT NOTE. That is
-// decided, written in docs/DECISIONS.md, and carried in the price-list header as
-// `negativeAdjustmentPolicy` so the project cannot default it by omission. The other two options
-// -- offsetting against the open period, or parking the partition for human review -- stay in the
-// vocabulary because some verticals need them, but they are not the default.
+// The remaining decision is not determined by the algorithm: when a revaluation produces a
+// NEGATIVE adjustment against a period already invoiced, this engine emits a CREDIT NOTE. It is
+// recorded in docs/DECISIONS.md and carried in the price-list header as
+// `negativeAdjustmentPolicy`, so an implementation cannot default it by omission. The other two
+// options -- offsetting against the open period, or parking the partition for review -- remain in
+// the vocabulary for verticals that require them, but they are not the default.
 
 import { NotImplementedHere } from '../errors.js';
 

@@ -1,12 +1,12 @@
-// Valuing a partition. This is where the running aggregate lives, and it is the reason a charge
-// cannot be computed one event at a time.
+// Valuing a partition. The running aggregate lives here, which is what makes a charge something
+// other than a per-event computation.
 //
 // The order of application is fixed and declared:
 //
 //   1. ALLOWANCE reduces the chargeable quantity. Units granted for free do not consume tier
 //      capacity either -- a subscriber with 500 free minutes starts the first paid tier at minute
-//      501, not at minute 1. That is a modelling choice, it is the common one, and it is written
-//      down here rather than left to whoever reads the code next.
+//      501, not at minute 1. That is a modelling choice, it is the common one, and it is
+//      recorded here rather than left implicit in the code.
 //   2. The PRICE aspect prices the chargeable quantity. Graduated tiers are measured against the
 //      partition's running cumulative chargeable quantity, so where an event lands depends on
 //      everything before it in canonical order.
@@ -75,7 +75,7 @@ function assertPartitionScoped(rule, profile, partition) {
         + `${profile.slug} only fix [subscriber, ${profile.aggregateBy.join(', ')}]`,
         'Either widen the rule to the partition, or make the profile aggregate by that attribute '
         + 'too. Resolving it against whichever event came first would make the valuation depend on '
-        + 'arrival order, which is exactly what this engine refuses to do.');
+        + 'arrival order, which the engine does not permit.');
     }
   }
 }
@@ -119,8 +119,8 @@ export function valuePartition({ partition, partitionKey, events, store, priceLi
     if (!res.rule) {
       throw new RyokinError('E_NO_PRICE', 'No price rule reaches this event',
         `event ${ev.id} at ${ev.eventTime} in partition ${partitionKey}`,
-        'Every event must be priced by exactly one rule. Add a catch-all rule in the base layer '
-        + 'with an empty scope, or narrow the ingestion.');
+        'Every event is priced by exactly one rule. A catch-all rule with an empty scope in its '
+        + 'own layer covers the remainder; narrowing the ingestion is the alternative.');
     }
 
     let qty = ev.quantity;

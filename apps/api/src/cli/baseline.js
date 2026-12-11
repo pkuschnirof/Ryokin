@@ -2,13 +2,13 @@
 // The baseline tool: what rating costs today, before anything is replaced.
 //
 // It reports the two hardware-independent numbers first -- rules evaluated per event and
-// partitions valued -- and wall-clock second, with the machine named. That order is deliberate.
-// A throughput figure from one laptop tells you nothing about whether the cost per event depends
-// on the size of the catalogue; the rule count tells you immediately.
+// partitions valued -- and wall-clock time second, with the machine named. A throughput figure
+// from a single machine does not show whether the cost per event depends on the size of the
+// catalogue; the rule count shows it directly.
 //
-// It also runs the sweep at three catalogue sizes, because the shape of the curve is the finding:
-// if the cost per event rises with the number of rules loaded, the engine has the ceiling this
-// project exists to break, and you can see it here in three lines.
+// It also runs the sweep at every catalogue size the shipped versions provide, because the shape
+// of the curve is the measurement: a cost per event that rises with the number of rules loaded
+// is the ceiling the project has to remove.
 //
 //   node src/cli/baseline.js --subscribers 2000 --events-per-sub 12 --periods 2
 

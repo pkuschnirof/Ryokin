@@ -72,8 +72,8 @@ export function makeAdjustment({
     throw new RyokinError('E_NEGATIVE_ADJUSTMENT_POLICY_MISSING',
       'A negative adjustment needs a declared policy',
       `partition ${partitionKey}, amount ${amountMinor}, policy ${JSON.stringify(policy)}`,
-      `Declare one of: ${NEGATIVE_ADJUSTMENT_POLICIES.join(', ')}. The engine will not pick for `
-      + 'you, because which one is right depends on the vertical and not on the arithmetic.');
+      `One of ${NEGATIVE_ADJUSTMENT_POLICIES.join(', ')} is required. The engine does not select `
+      + 'one, because which is correct depends on the vertical and not on the arithmetic.');
   }
   return Object.freeze({
     // The identity of an adjustment is the partition plus the pair of valuations it bridges.

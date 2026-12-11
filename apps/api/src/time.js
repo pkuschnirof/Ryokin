@@ -9,11 +9,11 @@
 // A charge for an event on February 3rd, rated on February 4th, used the price list as it was
 // known that day. When a correction lands on April 15th with validity back to January, that
 // event has to be re-valuable under the NEW view of February without losing the record of what
-// was charged under the old one. Keeping the two axes apart is what makes that possible, and
-// collapsing them into one "effective date" is the mistake this module exists to prevent.
+// was charged under the old one. Keeping the two axes apart is what makes that possible;
+// collapsing them into a single "effective date" loses it.
 //
-// Instants are ISO 8601 strings in UTC. They compare correctly as strings, which is the only
-// reason this engine can keep them as strings on the hot path. Intervals are half-open:
+// Instants are ISO 8601 strings in UTC. They compare correctly as strings, which lets the
+// engine keep them as strings on the hot path. Intervals are half-open:
 // [from, to), with `null` meaning unbounded on that side.
 
 import { RyokinError } from './errors.js';
@@ -26,7 +26,7 @@ export function assertInstant(s, what = 'instant') {
       'E_INSTANT_INVALID',
       'Instant is not an ISO 8601 UTC string',
       `${what} = ${JSON.stringify(s)}`,
-      'Write instants as 2026-02-03T00:00:00Z. Local times and offsets are rejected on purpose.',
+      'Instants have the form 2026-02-03T00:00:00Z. Local times and offsets are rejected.',
     );
   }
   return s;
@@ -66,14 +66,13 @@ export function overlaps(a, b) {
 /**
  * The canonical order of events inside a partition.
  *
- * The order is by EVENT time, never by arrival time: an event that shows up three days late
- * belongs where it happened, not where it landed. That is the whole reason a late event and a
- * retroactive price correction are the same problem -- both are an insertion into the middle of
- * an ordered aggregate.
+ * The order is by EVENT time rather than arrival time: an event received three days late sorts
+ * where it happened. A late event and a retroactive price correction therefore reduce to the
+ * same operation -- an insertion into the middle of an ordered aggregate.
  *
- * The tie-break on event id is not cosmetic. Two events can carry the same instant, and tiered
- * allocation depends on which one is counted first, so without a total order the valuation of a
- * partition would not be reproducible and the differential replay would prove nothing.
+ * The tie-break on event id matters. Two events can carry the same instant, and tiered
+ * allocation depends on which is counted first, so without a total order the valuation of a
+ * partition would not be reproducible and a differential replay would be inconclusive.
  */
 export function compareCanonical(a, b) {
   if (a.eventTime !== b.eventTime) return a.eventTime < b.eventTime ? -1 : 1;
@@ -96,7 +95,7 @@ export function monthlyPeriod(at) {
 export function periodInterval(periodId) {
   if (!/^\d{4}-\d{2}$/.test(periodId)) {
     throw new RyokinError('E_PERIOD_INVALID', 'Period id is not YYYY-MM',
-      `periodId = ${JSON.stringify(periodId)}`, 'Monthly periods are written 2026-02.');
+      `periodId = ${JSON.stringify(periodId)}`, 'A monthly period has the form 2026-02.');
   }
   const y = Number(periodId.slice(0, 4));
   const m = Number(periodId.slice(5, 7));

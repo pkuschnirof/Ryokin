@@ -13,7 +13,7 @@
     "",
     "It is in the version to show layering: the campaign sits above base, so for a northern data",
     "event it wins, and for everything else base still decides. The two rules do not conflict",
-    "because they are in different layers, which is the whole reason layers carry precedence."
+    "because they are in different layers, which is what layer precedence provides."
   ],
 
   "layers": [

@@ -27,8 +27,8 @@ test('every generated event passes the ingestion contract', () => {
 });
 
 test('events are emitted in arrival order, not event order', () => {
-  // On purpose. Anything downstream that assumes they come sorted by event time is a bug this
-  // corpus is meant to expose, and a corpus that hands them over pre-sorted would hide it.
+  // Anything downstream that assumes they arrive sorted by event time is a defect this corpus
+  // exposes; a corpus that handed them over pre-sorted would not.
   const events = generatePeriod({ periodId: '2026-02', subscribers: 30, eventsPerSub: 6, seed: 11 });
   const byArrival = events.map((e) => e.id);
   const byEvent = canonicalOrder(events).map((e) => e.id);
@@ -36,8 +36,8 @@ test('events are emitted in arrival order, not event order', () => {
 });
 
 test('the corpus contains events that arrived days after they happened', () => {
-  // The ugly case the whole of task 8 is about: an insertion into the middle of a period that may
-  // already have been valued.
+  // The case task 8 covers: an insertion into the middle of a period that may already have been
+  // valued.
   const events = generatePeriod({
     periodId: '2026-02', subscribers: 200, eventsPerSub: 8, seed: 3, lateFraction: 0.05,
   });
@@ -71,5 +71,5 @@ test('some subscribers change product mid-period', () => {
     bySub.get(e.subscriber).add(e.product);
   }
   const switched = [...bySub.values()].filter((s) => s.size > 1);
-  assert.ok(switched.length > 0, 'nobody switched product, so that case is untested');
+  assert.ok(switched.length > 0, 'no subscriber switched product, so that case is not covered');
 });

@@ -5,9 +5,9 @@ import { system, version, graduated, event } from './_fixture.js';
 
 const TIERS = [{ upTo: 1000, rate: '0.01' }, { upTo: null, rate: '0.005' }];
 
-// These tests pin down the GAP. They are the specification of what the project has to build, and
-// they are expected to be rewritten -- not deleted -- when it is built: the codes go away, the
-// behaviour they describe replaces them.
+// These tests pin down the GAP: they specify what the project has to build. When it is built
+// they are replaced rather than deleted -- the codes go away and the behaviour they describe
+// takes their place.
 
 test('retroactive revaluation throws, and says what is missing and why', () => {
   assert.throws(revalue, (e) => {
@@ -28,9 +28,8 @@ test('partition selection throws, and explains that a scope is a predicate and n
 });
 
 test('re-rating a partition that already has charges is refused, not silently overwritten', () => {
-  // The cheap wrong thing would be to value it again and replace the charges. That would make the
-  // invoice and the ledger disagree with no record of when or why, so the engine refuses and names
-  // the hard core as the reason.
+  // Valuing it again and replacing the charges would make the invoice and the ledger disagree
+  // with no record of when or why, so the engine refuses and names the missing operation.
   const sys = system({ versions: [version({ rules: [graduated('g', TIERS)] })] });
   const ev = [event({ quantity: 1500 })];
   const opts = { asOf: '2026-02-01T00:00:00Z', emittedAt: '2026-03-01T00:00:00Z', ledger: sys.ledger };
@@ -38,7 +37,7 @@ test('re-rating a partition that already has charges is refused, not silently ov
   sys.rater.rate(ev, opts);
   assert.throws(() => sys.rater.rate(ev, opts), (e) => {
     assert.equal(e.code, 'E_PARTITION_ALREADY_CHARGED');
-    assert.match(e.fix, /hard core/);
+    assert.match(e.fix, /core of the project/);
     return true;
   });
 });

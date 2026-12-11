@@ -7,7 +7,7 @@
 // 50,000 rules in the catalogue that is 50,000 comparisons per event per aspect, which is the
 // reason the volume target in the programme is unreachable from here.
 //
-// It is also correct, and simple enough to believe, which is why it is the oracle. The project
+// It is also correct and small, which makes it the reference implementation. The project
 // replaces it with two compiled indexes -- one over event attributes, one over the two time axes --
 // and the compiled engine has to agree with this file to the cent.
 
@@ -40,8 +40,8 @@ export class PriceListStore {
         'A version is already recorded at or after this one',
         `${v.priceList} version ${later.version} is recorded at ${later.recordedFrom}, `
         + `this one claims ${v.recordedFrom}`,
-        'Recorded time only moves forward. Rewriting when we learned something would destroy the '
-        + 'ability to re-value the past under the view we actually held.');
+        'Recorded time only moves forward. Rewriting when something was learned removes the '
+        + 'ability to re-value the past under the view held at that time.');
     }
 
     list.push(v);
@@ -87,9 +87,9 @@ export class PriceListStore {
    * Every rule of `aspect` that reaches `event` at `event.eventTime`, under the view held at
    * `asOf`, highest precedence first.
    *
-   * Counts the rules it looked at. The count is a metric and not a debug line on purpose: cost
-   * per event is the thing this project is about, and wall-clock time hides a list that is being
-   * walked while a counter cannot.
+   * Counts the rules it looked at. The count is a metric rather than a debug line, because cost
+   * per event is the quantity under test and wall-clock time does not expose a list walked once
+   * per event, while a counter does.
    */
   candidates(priceList, aspect, event, asOf) {
     if (!ASPECTS.includes(aspect)) {

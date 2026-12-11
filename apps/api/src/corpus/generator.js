@@ -1,13 +1,12 @@
 // The corpus is a GENERATOR, not a dump.
 //
 // The volume target is a hundred and twenty million events, which is forty-odd gigabytes as a
-// file and unreviewable as a commit. So the corpus is this file plus a seed: the same seed
-// produces the same events, byte for byte, on any machine, and anyone can reproduce a measurement
-// without downloading anything. Committing a generator also means the corpus is readable -- you
-// can see what it contains, which you cannot do with a dump.
+// file and not reviewable as a commit. The corpus is therefore this file plus a seed: the same
+// seed produces the same events, byte for byte, on any machine, so a measurement is reproducible
+// without a download. A committed generator is also inspectable, which a stored dump is not.
 //
-// It generates the ugly cases on purpose, because a corpus where everything arrives in order and
-// no period hits a cap will pass on the first day and will have proved nothing:
+// It includes the difficult cases, because a corpus where everything arrives in order and no
+// period hits a cap passes on the first run without exercising anything:
 //
 //   - events that arrive out of order within a period
 //   - events that arrive DAYS after they happened, into a period that would already be rated
@@ -16,7 +15,7 @@
 //   - subscribers who change product mid-period
 //
 // The pseudo-random source is a 32-bit xorshift written out here rather than taken from a
-// library, so the stream cannot change under us when a dependency is upgraded.
+// library, so the stream does not change when a dependency is upgraded.
 
 /** Deterministic 32-bit PRNG. Same seed, same stream, forever. */
 export function rng(seed) {
@@ -106,8 +105,8 @@ export function generatePeriod({
       });
     }
   }
-  // Emitted in ARRIVAL order, deliberately not in event order: anything downstream that depends on
-  // receiving them sorted is a bug the corpus should expose.
+  // Emitted in ARRIVAL order rather than event order, so that anything downstream depending on
+  // sorted input is exposed as a defect.
   out.sort((a, b) => (a.recordedAt < b.recordedAt ? -1 : a.recordedAt > b.recordedAt ? 1 : 0));
   return out;
 }

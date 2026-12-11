@@ -10,7 +10,7 @@
     "A version RESTATES the whole price list. It does not patch the previous one.",
     "That is what makes 'what did the list say about February, as we knew it in March' a",
     "question with an answer, and it is why recordedFrom is on the version and validity",
-    "windows are on the rules: the two axes of time are kept apart on purpose."
+    "windows are on the rules: the two axes of time are separate fields."
   ],
 
   "layers": [

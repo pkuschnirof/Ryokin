@@ -93,7 +93,7 @@ test('the sum invariant reports the drift, not just a boolean', () => {
 
 test('the invariant holds right after rating and breaks the moment the view moves', () => {
   // Rate under version 1, then re-value under version 2. The emitted money has not changed, so the
-  // invariant now fails by exactly what is owed. That failure IS the work order for the hard core.
+  // invariant now fails by exactly the amount owed, which is what revaluation has to reconcile.
   const sys = system({
     versions: [
       version({ v: 1, recordedFrom: '2026-01-01T00:00:00Z', rules: [graduated('g', TIERS)] }),

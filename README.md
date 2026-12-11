@@ -18,11 +18,10 @@ npm run serve         # the HTTP surface on :4100
 npm run dev:web       # the console on :5190
 ```
 
-## What is here, and what is deliberately not
+## What is here, and what is not
 
-The engine rates correctly and values at any point in time. What it cannot do is **apply a
-retroactive correction**, and that is not an oversight — it is the ceiling this codebase was built
-to have.
+The engine rates correctly and values at any point in time. What it does not do is **apply a
+retroactive correction**. That is the ceiling of this codebase, and the project is to remove it.
 
 | Piece | State |
 | --- | --- |
@@ -32,14 +31,14 @@ to have.
 | Bitemporal resolution: "what did the list say about February, as we knew it in March" | Works, **by scanning every version and every rule** |
 | Partition valuation: running aggregate, tiered allocation, exact rounding | Works |
 | Immutable charges, and the sum invariant checked across every partition | Works |
-| `NaiveRater` — walks the whole catalogue per event | Works, and slow on purpose |
+| `NaiveRater` — walks the whole catalogue per event | Works; slow by construction |
 | **Retroactive revaluation** | **Not implemented.** `POST /api/revaluations` answers 501 with the reason |
 | **Partition selection from a price-list delta** | **Not implemented.** There is no inverted index over rule scopes |
 
-The slow parts are the point. `NaiveRater`, `PeriodAggregator` and `PriceListStore` are correct and
-simple enough to believe, which makes them the **oracle**: anything faster has to produce the same
-charges, to the cent, over the whole corpus. A faster engine with no oracle is a faster engine
-nobody can check.
+The slow parts have a function. `NaiveRater`, `PeriodAggregator` and `PriceListStore` are correct
+and small, which makes them the **reference implementation**: anything faster has to produce the
+same charges, to the cent, over the whole corpus. Without a reference there is nothing to compare
+a faster engine against.
 
 ## The fact everything else follows from
 
@@ -53,10 +52,10 @@ the attributes the profile aggregates by.
 
 Three consequences:
 
-1. **You cannot re-value one event.** Correcting a rate that touches the third event can move the
-   four-thousandth into a different tier.
-2. **You cannot re-value everything either.** At the volume this is aimed at there are twelve
-   million partitions, so a correction has to be narrowed to the ones it actually reaches — and a
+1. **A single event cannot be re-valued.** Correcting a rate that touches the third event can move
+   the four-thousandth into a different tier.
+2. **Re-valuing every partition does not scale either.** At the volume this is aimed at there are
+   twelve million partitions, so a correction is narrowed to the ones it reaches — and a
    rule's reach is a *predicate over attributes*, not a key. Narrowing it is an inverted-index
    problem, and the selected set has to be exactly the set whose valuation changes: short leaves
    money uncorrected, long drags the cost of a correction back towards the cost of everything.
@@ -66,9 +65,9 @@ Three consequences:
 
 ## Two axes of time, kept apart
 
-A price list version carries `recordedFrom` — when we learned it. A rule inside it carries a
-validity window — which consumption it governs. Collapsing the two into one "effective date" is the
-mistake the model exists to prevent.
+A price list version carries `recordedFrom` — the instant it became known. A rule inside it
+carries a validity window — which consumption it governs. Collapsing the two into a single
+"effective date" loses the distinction the model depends on.
 
 `definitions/pricelists/generic-retail/v2.json` ships a real case: recorded in April, valid back to
 January, correcting the second data tier. Twenty gigabytes consumed in February is worth 62.00 as
@@ -83,17 +82,16 @@ sum(charges) + sum(adjustments)  ==  valuation under the list as known at asOf
 ```
 
 That is checked for every partition rather than sampled, and the Invariant screen of the console
-shows the drift per partition. Making it go green again — by emitting adjustments exactly once,
-even across retries and crashes and concurrent corrections — is the work this codebase is waiting
-for.
+shows the drift per partition. Returning it to balance — by emitting adjustments exactly once,
+across retries, crashes and concurrent corrections — is the operation the project adds.
 
 ## Money
 
 Integer minor units everywhere; rates are integers of nano-units per unit of quantity. No floating
 point on the rating path, and a `BigInt` for the one multiplication that overflows a double.
 Rounding happens once per partition, and the parts sum to the whole exactly — tie-broken on the
-line key, never on array position, because an allocation that depended on traversal order would
-emit one-cent adjustments corresponding to nothing. See [docs/DECISIONS.md](docs/DECISIONS.md).
+line key rather than on array position, since an allocation sensitive to traversal order would
+emit one-cent adjustments that match no price change. See [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Layout
 
@@ -111,15 +109,15 @@ apps/web/            the console. react + vite
 definitions/
   profiles/          one per vertical: generic, telecom
   pricelists/        versions, restated in full, each stamped with when we learned it
-docs/DECISIONS.md    the decisions the code cannot explain by itself
+docs/DECISIONS.md    the decisions the code does not express by itself
 ```
 
 ## Measuring
 
 `npm run baseline` reports **rules evaluated per event** before it reports throughput, and it runs
-the sweep at every catalogue size the shipped versions give it. That order is deliberate: wall-clock
-time depends on the machine and hides the failure that matters, which is a list being walked once
-per event. A counter cannot hide it.
+the sweep at every catalogue size the shipped versions provide. Wall-clock time varies with the
+machine and does not expose the failure that matters, a list being walked once per event. A
+counter exposes it directly.
 
 ## Scope
 

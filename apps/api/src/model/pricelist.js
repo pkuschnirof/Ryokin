@@ -6,12 +6,11 @@
 // precedence, and within one ASPECT -- the price itself, the allowance, the cap, the commitment --
 // the highest precedence that matches an event wins.
 //
-// The important thing this module does is REFUSE to load an ambiguous list. Two rules of the same
-// aspect, at the same precedence, whose scopes can reach the same event and whose validity windows
-// overlap, are a conflict. There is no sensible way to pick between them, so the engine does not
-// pick: it rejects the version. That is the difference between a tie resolved by the order of an
-// array -- which works by accident and breaks the day the array is built differently -- and a tie
-// that cannot exist.
+// This module REFUSES to load an ambiguous list. Two rules of the same aspect, at the same
+// precedence, whose scopes can reach the same event and whose validity windows overlap, are a
+// conflict. There is no defined way to choose between them, so the engine rejects the version
+// rather than choosing. A tie resolved by array order changes when the list is built in a
+// different order; refusing the version removes the tie instead.
 
 import { RyokinError } from '../errors.js';
 import { interval, overlaps, assertInstant } from '../time.js';
@@ -185,9 +184,9 @@ export function loadVersion(doc) {
       `${c.a} and ${c.b} are both ${c.aspect} rules at precedence ${c.precedence}, their scopes `
       + `can reach the same event (${c.scopeA} / ${c.scopeB}) and their validity windows overlap`
       + (conflicts.length > 1 ? ` (+${conflicts.length - 1} more conflicts)` : ''),
-      'Separate them by scope, by validity window, or by putting one in a layer of its own. '
-      + 'The engine will not break this tie for you: a tie resolved by load order is a tie that '
-      + 'changes the day the list is built differently.',
+      'Separation by scope, by validity window, or by a layer of its own resolves it. The '
+      + 'engine does not break the tie itself: a tie resolved by load order changes when the '
+      + 'list is built in a different order.',
     );
   }
 
@@ -246,11 +245,11 @@ export function findConflicts(rules) {
  * Rules of the partition-level aspects -- allowance, cap, commitment -- that are scoped more
  * finely than the profile's partitions.
  *
- * Such a rule can never be resolved honestly: the partition spans several values of the attribute
- * it constrains, so applying it would mean picking whichever event happened to come first, and the
- * valuation would depend on arrival order. Worse, the naive path would simply never match it and
- * the rule would be ignored in silence, which is how a cap that somebody negotiated quietly stops
- * existing. So it is a configuration error, raised once per run rather than per partition.
+ * Such a rule has no defined resolution: the partition spans several values of the attribute it
+ * constrains, so applying it would mean selecting whichever event came first, and the valuation
+ * would depend on arrival order. The naive path never matches it at all, so the rule would be
+ * ignored in silence and a negotiated cap would stop applying with no signal. It is therefore a
+ * configuration error, raised once per run rather than per partition.
  */
 export function incompatibleWithProfile(version, profile) {
   const allowed = new Set(['subscriber', ...profile.aggregateBy]);

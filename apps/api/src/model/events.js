@@ -2,14 +2,14 @@
 //
 //   eventTime  -- when the consumption happened. This decides which period it belongs to, which
 //                 validity window reaches it, and where it sits in the canonical order.
-//   recordedAt -- when we received it. This decides nothing about the price. It exists so that a
-//                 late arrival is visible as such, and so the engine can tell the difference
-//                 between "this event is new" and "this event happened recently".
+//   recordedAt -- when it was received. This decides nothing about the price. It makes a late
+//                 arrival visible as such, and separates "this event is new" from "this event
+//                 happened recently".
 //
 // An event that arrives three days after it happened is not a new event at the current price. It
 // belongs in the middle of a period that may already be rated, and inserting it there can move
-// everything after it into a different tier. That is why the two instants are separate fields and
-// why nothing on the pricing path is allowed to read recordedAt.
+// everything after it into a different tier. The two instants are therefore separate fields, and
+// nothing on the pricing path reads recordedAt.
 
 import { RyokinError } from '../errors.js';
 import { assertInstant } from '../time.js';

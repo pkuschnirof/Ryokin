@@ -45,9 +45,9 @@ test('allocated parts sum to the rounded total, exactly', () => {
 });
 
 test('the allocation does not depend on the order the lines arrive in', () => {
-  // This is the whole reason allocate() tie-breaks on the key. If it depended on traversal order,
+  // allocate() tie-breaks on the key for this reason. Under a traversal-order tie-break,
   // re-valuing a partition that no price change touched could move a minor unit between lines and
-  // emit an adjustment of one cent that corresponds to nothing.
+  // emit a one-cent adjustment corresponding to no price change.
   const lines = [
     { key: 'price:r1:t0', nano: 1_500_000_000n },
     { key: 'price:r1:t1', nano: 2_500_000_000n },

@@ -11,8 +11,8 @@
 // the safe integer range of a double, so the multiplication is done in BigInt and only the
 // final minor-unit amount -- which is small -- comes back as a Number.
 //
-// The one place rounding happens is `allocate`, and it is the reason this file exists: the
-// sum of the rounded line amounts must equal the rounded total, exactly, always.
+// Rounding occurs in exactly one place, `allocate`, and it enforces one rule: the sum of the
+// rounded line amounts equals the rounded total, exactly.
 
 import { RyokinError } from './errors.js';
 
@@ -25,7 +25,7 @@ export function assertMinor(amount, what = 'amount') {
       'E_MONEY_NOT_INTEGER',
       'Amount is not an integer number of minor units',
       `${what} = ${String(amount)}`,
-      'Amounts are integer minor units. Rates are integer nano-units per unit of quantity.',
+      'Amounts are integer minor units; rates are integer nano-units per unit of quantity.',
     );
   }
   return amount;
@@ -38,7 +38,7 @@ export function assertRate(nanoPerUnit, what = 'rate') {
       'E_RATE_INVALID',
       'Rate is not a non-negative integer of nano-units per unit',
       `${what} = ${String(nanoPerUnit)}`,
-      'Express 0.0035 minor units per unit as 3500000.',
+      'A rate of 0.0035 minor units per unit is written 3500000.',
     );
   }
   return nanoPerUnit;
@@ -52,7 +52,7 @@ export function rateFromDecimalString(s) {
       'E_RATE_UNPARSEABLE',
       'Rate is not a decimal with at most 9 fractional digits',
       `received ${JSON.stringify(s)}`,
-      'Write rates as decimal strings, e.g. "0.0035", or as integer nano directly.',
+      'Rates are decimal strings such as "0.0035", or integer nano values.',
     );
   }
   const [, sign, whole, frac = ''] = m;
@@ -62,8 +62,8 @@ export function rateFromDecimalString(s) {
 
 /**
  * Exact value of `quantity` units at `nanoPerUnit`, in nano-units, as a BigInt.
- * No rounding happens here on purpose: rounding is a property of a whole partition,
- * not of one line, so it is deferred to `allocate`.
+ * No rounding occurs here. Rounding is a property of a whole partition rather than of one
+ * line, so it is deferred to `allocate`.
  */
 export function exactNano(quantity, nanoPerUnit) {
   if (!Number.isSafeInteger(quantity) || quantity < 0) {
@@ -71,7 +71,7 @@ export function exactNano(quantity, nanoPerUnit) {
       'E_QUANTITY_INVALID',
       'Quantity is not a non-negative integer',
       `quantity = ${String(quantity)}`,
-      'Quantities are integers in the unit declared by the profile (bytes, seconds, passes).',
+      'Quantities are integers in the unit declared by the profile: bytes, seconds, passes.',
     );
   }
   assertRate(nanoPerUnit);
@@ -97,19 +97,18 @@ export function nanoToMinor(nano) {
  * rounded once; each line takes its floor; the leftover minor units are handed out one at a
  * time to the lines with the largest discarded fraction.
  *
- * The tie-break is the line KEY, not the position in the array. That is deliberate and it is
- * the whole point of this function: the allocation has to be a function of the CONTENT of the
- * partition. If it depended on traversal order, revaluing a partition that no price change
- * touched could move a minor unit from one line to another and emit an adjustment of one cent
- * that corresponds to nothing. One cent per partition per cycle is noise that buries the real
- * adjustments.
+ * The tie-break is the line KEY rather than the position in the array, which makes the
+ * allocation a function of the CONTENT of the partition. Under a traversal-order tie-break,
+ * revaluing a partition that no price change touched could move a minor unit between lines and
+ * emit a one-cent adjustment corresponding to no price change. At one cent per partition per
+ * cycle that noise exceeds the real adjustments.
  */
 export function allocate(lines) {
   const rows = lines.map((l) => {
     if (typeof l.key !== 'string' || l.key === '') {
       throw new RyokinError('E_LINE_KEY_MISSING', 'Every line needs a stable key',
         'allocate() tie-breaks on the key, so it cannot be empty',
-        'Give each line a key derived from its rule and scope.');
+        'A line key is derived from its rule and scope.');
     }
     return { key: l.key, nano: l.nano };
   });
@@ -155,7 +154,7 @@ export function allocate(lines) {
   if (sum !== totalMinor) {
     throw new RyokinError('E_ALLOCATION_BROKEN', 'Allocated parts do not sum to the total',
       `parts sum to ${sum}, total is ${totalMinor}`,
-      'This is a bug in allocate(); it must never happen.');
+      'An unreachable state in allocate(); the invariant above prevents it.');
   }
   return { totalMinor, lines: out };
 }

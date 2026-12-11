@@ -16,10 +16,9 @@ test('a version loads and its rules come back in a deterministic order', () => {
 });
 
 test('two price rules at the same precedence that can reach one event are REFUSED', () => {
-  // This is the point of conflict detection. Both of these reach a data event in February, both
-  // sit in the base layer, and there is no honest way to choose between them -- so the version
-  // does not load. A tie resolved by the order of an array works by accident and breaks the day
-  // the array is built differently.
+  // Conflict detection covers this. Both of these reach a data event in February and both sit in
+  // the base layer, so there is no defined way to choose between them and the version does not
+  // load. A tie resolved by array order changes when the array is built in a different order.
   assert.throws(
     () => loadVersion(version({
       rules: [

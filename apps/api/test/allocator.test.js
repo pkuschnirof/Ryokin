@@ -34,8 +34,8 @@ test('a charge is not a function of its event: the same quantity split in two co
 });
 
 test('arrival order does not change the valuation, down to the hash', () => {
-  // The canonical order is by event time. An event that arrives late belongs where it happened,
-  // and that is why a late arrival and a retroactive price change are the same problem.
+  // The canonical order is by event time, so an event that arrives late sorts where it happened.
+  // A late arrival and a retroactive price change therefore reduce to the same operation.
   const mk = () => [
     event({ id: 'a', eventTime: '2026-02-10T10:00:00Z', recordedAt: '2026-02-14T00:00:00Z', quantity: 750 }),
     event({ id: 'b', eventTime: '2026-02-10T11:00:00Z', recordedAt: '2026-02-10T11:00:05Z', quantity: 750 }),

@@ -31,8 +31,8 @@ console.log('  hash         %s', hash(a));
 console.log('  deterministic %s', hash(a) === hash(b) ? 'yes (two runs, same hash)' : 'NO -- BUG');
 console.log('  arrived late %d of %d', a.filter((e) => arrivedLate(e, { graceSeconds: 3600 })).length, a.length);
 console.log('');
-console.log('  Emitted in ARRIVAL order on purpose. Anything downstream that assumes they come');
-console.log('  sorted by event time is a bug this corpus is meant to expose.');
+console.log('  Emitted in ARRIVAL order. Anything downstream that assumes they arrive sorted');
+console.log('  by event time is a defect this corpus exposes.');
 console.log('');
 
 for (const e of a.slice(0, 12)) {

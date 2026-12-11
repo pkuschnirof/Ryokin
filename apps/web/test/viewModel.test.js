@@ -14,8 +14,8 @@ test('amounts format from integer minor units at any scale', () => {
 });
 
 test('a non-integer amount renders as unknown rather than as a rounded guess', () => {
-  // The console never invents a value it was not given. A float arriving here means something
-  // upstream is wrong, and showing "12.34" would hide it.
+  // No value is produced that was not given. A float arriving here indicates a defect upstream,
+  // which rendering it as "12.34" would mask.
   assert.equal(formatMinor(1.5), '--');
   assert.equal(formatMinor(undefined), '--');
   assert.equal(formatMinor(null), '--');
@@ -48,8 +48,8 @@ test('an unbounded validity window reads as a dash, not as null', () => {
 });
 
 test('a rule is retroactive when its validity starts before the version was recorded', () => {
-  // This is the one thing the console has to make obvious, because it is the difference between a
-  // change that costs nothing and a change that owes money on periods already invoiced.
+  // The console surfaces this, because it separates a change that costs nothing from a change
+  // that owes money on periods already invoiced.
   assert.equal(isRetroactive(
     { valid: { from: '2026-01-01T00:00:00Z' } }, '2026-04-15T00:00:00Z',
   ), true);
@@ -60,8 +60,8 @@ test('a rule is retroactive when its validity starts before the version was reco
 });
 
 test('the invariant summary keeps money owed back and money under-charged apart', () => {
-  // Netting them would hide both. A partition owing 10 and another short by 10 is not a system in
-  // balance, it is two errors.
+  // Netting them would mask both. A partition owing 10 and another short by 10 is not a system
+  // in balance; it is two separate errors.
   const s = summariseInvariant({
     ok: false,
     checked: 5,

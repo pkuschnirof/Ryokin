@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { api } from '../api.js';
 import { describeError } from '../viewModel.js';
 
-// This screen exists to show the gap honestly.
+// The screen for the operation this distribution does not implement.
 //
-// Asking for a retroactive revaluation returns 501 with the four fields, and the console renders
-// them as they came rather than translating them into "something went wrong". A reviewer should be
-// able to open this, press the button, and read the engine's own account of what it cannot do.
+// Asking for a retroactive revaluation returns 501 with the four error fields, and the console
+// renders them as they arrived rather than replacing them with a generic failure message, so the
+// engine's own account of the missing operation is what appears.
 
 export default function Revaluation({ asOf }) {
   const [answer, setAnswer] = useState(null);

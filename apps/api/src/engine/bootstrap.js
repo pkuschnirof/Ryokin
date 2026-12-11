@@ -1,6 +1,6 @@
 // Assembles an instance: profile, price-list store with its versions loaded, ledger, rater and
-// metrics. One call, no globals, no singletons -- the tests build a whole system per test and
-// that is the only reason the suite can be read.
+// metrics. One call, no globals and no singletons, so each test builds a whole system of its own
+// with no state shared between them.
 
 import { Metrics } from './metrics.js';
 import { PriceListStore } from '../store/pricelistStore.js';

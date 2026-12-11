@@ -1,7 +1,7 @@
 // Shared fixtures. Not a test file -- node --test only picks up *.test.js.
 //
-// Every test builds its own whole system. There is no shared mutable state between tests, which
-// is the only reason the failures in this suite are readable.
+// Every test builds its own whole system. No mutable state is shared between tests, so a failure
+// localises to the test that produced it.
 
 import { buildSystem } from '../src/engine/bootstrap.js';
 

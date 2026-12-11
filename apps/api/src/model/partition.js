@@ -8,14 +8,14 @@
 // free allowance, of a monthly cap and of a minimum commitment. The charge depends on where the
 // event sits in a running aggregate.
 //
-// Two consequences follow, and the whole hard core of the project comes out of them:
+// Two consequences follow:
 //
-//   You cannot re-value one event. Correcting a rate that touches event number three can move
-//   event number four thousand into a different tier, so the unit of re-valuation is the whole
+//   A single event cannot be re-valued. Correcting a rate that touches event number three can
+//   move event number four thousand into a different tier, so the unit of re-valuation is the
 //   partition.
 //
-//   You cannot re-value everything either. There are twelve million partitions in the volume
-//   target, so a correction has to be narrowed to the partitions it actually reaches -- and a
+//   Re-valuing every partition does not scale either. There are twelve million of them at the
+//   volume target, so a correction is narrowed to the partitions it reaches -- and a
 //   rule's reach is a predicate over attributes, not a key.
 //
 // A partition is a subscriber, a period, and the values of the attributes the profile aggregates

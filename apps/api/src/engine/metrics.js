@@ -1,9 +1,9 @@
 // Cost per event is what this project is about, so it is a metric and not a log line.
 //
-// The headline number is RULES EVALUATED PER EVENT, not milliseconds. Wall-clock time depends on
-// the machine and, worse, it hides the failure mode that matters: a list somewhere being walked
-// once per event. A counter cannot hide it. The same reasoning gives the second number,
-// PARTITIONS VALUED PER CORRECTION, which the project's selector has to keep honest.
+// The headline number is RULES EVALUATED PER EVENT rather than milliseconds. Wall-clock time
+// varies with the machine and does not expose the failure mode that matters: a list being walked
+// once per event. A counter exposes it directly. The second number, PARTITIONS VALUED PER
+// CORRECTION, bounds the cost of a correction the same way.
 
 export class Metrics {
   constructor() {

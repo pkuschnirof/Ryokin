@@ -7,8 +7,8 @@
   "negativeAdjustmentPolicy": "credit_note",
 
   "_note": [
-    "THE RETROACTIVE CORRECTION, shipped in the repository on purpose so the case is visible",
-    "from the first test run rather than described in a document.",
+    "THE RETROACTIVE CORRECTION, shipped in the repository so the case is exercised by the test",
+    "suite rather than only described.",
     "",
     "Recorded on April 15th. The second data tier was wrong and is corrected from January 1st:",
     "validity reaches back three months, into periods that have already been rated and invoiced.",

@@ -1,5 +1,5 @@
-// The HTTP surface. node:http and nothing else -- the engine has no runtime dependencies and the
-// edge does not get to be the exception.
+// The HTTP surface. node:http and nothing else: the engine has no runtime dependencies, and the
+// edge keeps that property.
 //
 // Every failure comes back as the same four fields the engine raises internally: code, what, why,
 // fix. A caller never has to read a stack trace to know what to do, and the console renders those

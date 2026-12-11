@@ -1,5 +1,5 @@
-// The naive rater: the whole of this distribution's rating path, and deliberately the slowest
-// thing that could possibly be correct.
+// The naive rater: the whole of this distribution's rating path, and the simplest correct
+// implementation of it.
 //
 // Per event it asks the store to resolve a rule, and the store answers by walking every rule in
 // the version in force. With fifty thousand rules in the catalogue that is fifty thousand
@@ -7,10 +7,9 @@
 // bigger price list makes rating slower even for a subscriber none of the new rules can reach.
 // That is the ceiling the project exists to break.
 //
-// Being slow is not the point, though. The point is that it is simple enough to believe, and that
-// makes it the ORACLE: whatever the compiled engine produces has to equal what this produces, to
-// the cent, over the whole corpus. A faster engine with no oracle is a faster engine nobody can
-// check.
+// Its value is as the REFERENCE: whatever the compiled engine produces has to equal what this
+// produces, to the cent, over the whole corpus. Without a reference implementation there is
+// nothing to compare a faster engine against.
 
 import { RyokinError } from '../errors.js';
 import { makeCharge } from '../model/charges.js';
@@ -36,12 +35,12 @@ export class NaiveRater {
     if (typeof asOf !== 'string') {
       throw new RyokinError('E_ASOF_REQUIRED', 'Valuation needs an asOf instant',
         'asOf is missing',
-        'Rating is bitemporal: you have to say which view of the price list to use. Passing "now" '
-        + 'implicitly is how a re-valuation silently uses a different list than the original run.');
+        'Rating is bitemporal, so the view of the price list is an explicit argument. An implicit '
+        + '"now" lets a re-valuation use a different list than the original run.');
     }
     // Once per run, not per partition: a price list whose allowance, cap or commitment rules are
-    // scoped more finely than this profile's partitions cannot be applied honestly, and the naive
-    // path would ignore those rules in silence rather than complain.
+    // scoped more finely than this profile's partitions have no defined resolution, and the naive
+    // path would ignore them in silence rather than raise.
     this.assertCompatible(asOf, priceList);
 
     const groups = this.aggregator.group(events);
@@ -78,8 +77,8 @@ export class NaiveRater {
         + `${this.profile.slug} only fix [subscriber, ${this.profile.aggregateBy.join(', ')}]`
         + (bad.length > 1 ? ` (+${bad.length - 1} more)` : ''),
         'Either widen the rule to the partition, or make the profile aggregate by that attribute '
-        + 'too. The engine will not resolve it against whichever event came first, and it will not '
-        + 'quietly ignore it either.',
+        + 'too. The engine neither resolves it against whichever event came first nor ignores it '
+        + 'silently.',
       );
     }
     return version;
@@ -106,9 +105,9 @@ export class NaiveRater {
           'That partition already has emitted charges',
           `partition ${v.partitionKey} has ${existing.length} charge(s) from valuation `
           + `${existing[0].valuationHash}`,
-          'This distribution cannot reconcile two valuations of the same partition. Re-valuing a '
-          + 'charged partition and emitting the difference as an adjustment is the hard core of '
-          + 'the project and is not implemented here.',
+          'This distribution does not reconcile two valuations of the same partition. Re-valuing a '
+          + 'charged partition and emitting the difference as an adjustment is the core of the '
+          + 'project and is not implemented here.',
         );
       }
       for (const line of v.lines) {
