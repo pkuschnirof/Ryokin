@@ -1,24 +1,14 @@
-// Money. There is exactly one representation in this engine and no floating point anywhere
-// on the rating path.
+// Integer money.
 //
-//   AMOUNTS are integer counts of MINOR UNITS (cents, if the currency has two decimals).
-//   RATES are integer NANO-UNITS PER UNIT OF QUANTITY: a rate of 0.0035 minor units per byte
-//   is stored as 3_500_000 nano. Nine decimal digits of rate precision is far more than any
-//   published tariff uses, and it keeps every multiplication exact.
-//
-// Why nano and not a decimal library: quantity * rate must be exact, and a quantity can be
-// large (bytes in a month easily exceeds 2^40). quantity * nanoPerUnit therefore overflows
-// the safe integer range of a double, so the multiplication is done in BigInt and only the
-// final minor-unit amount -- which is small -- comes back as a Number.
-//
-// Rounding occurs in exactly one place, `allocate`, and it enforces one rule: the sum of the
-// rounded line amounts equals the rounded total, exactly.
+// Amounts: integer minor units. Rates: integer nano-units per unit of quantity, so 0.0035
+// minor units per unit is 3_500_000. Products are computed in BigInt and reduced to a Number
+// minor amount. Rounding happens in allocate(). See docs/DECISIONS.md.
 
 import { RyokinError } from './errors.js';
 
 export const NANO = 1_000_000_000n;
 
-/** Asserts an amount is a safe integer count of minor units. */
+/** Validates an amount: a safe integer count of minor units. */
 export function assertMinor(amount, what = 'amount') {
   if (!Number.isSafeInteger(amount)) {
     throw new RyokinError(
@@ -31,7 +21,7 @@ export function assertMinor(amount, what = 'amount') {
   return amount;
 }
 
-/** Asserts a rate is a safe non-negative integer count of nano-units per unit. */
+/** Validates a rate: a safe non-negative integer of nano-units per unit. */
 export function assertRate(nanoPerUnit, what = 'rate') {
   if (!Number.isSafeInteger(nanoPerUnit) || nanoPerUnit < 0) {
     throw new RyokinError(
@@ -44,7 +34,7 @@ export function assertRate(nanoPerUnit, what = 'rate') {
   return nanoPerUnit;
 }
 
-/** Parses a decimal rate written as a string ("0.0035") into integer nano-units per unit. */
+/** Parses a decimal rate string into integer nano-units per unit. */
 export function rateFromDecimalString(s) {
   const m = /^(-?)(\d+)(?:\.(\d{1,9}))?$/.exec(String(s).trim());
   if (!m) {
@@ -60,11 +50,7 @@ export function rateFromDecimalString(s) {
   return assertRate(sign === '-' ? -nano : nano);
 }
 
-/**
- * Exact value of `quantity` units at `nanoPerUnit`, in nano-units, as a BigInt.
- * No rounding occurs here. Rounding is a property of a whole partition rather than of one
- * line, so it is deferred to `allocate`.
- */
+/** Exact value of `quantity` units at `nanoPerUnit`, in nano-units, as a BigInt. */
 export function exactNano(quantity, nanoPerUnit) {
   if (!Number.isSafeInteger(quantity) || quantity < 0) {
     throw new RyokinError(
@@ -78,7 +64,7 @@ export function exactNano(quantity, nanoPerUnit) {
   return BigInt(quantity) * BigInt(nanoPerUnit);
 }
 
-/** Half-up rounding of a nano amount to whole minor units. Returns a Number. */
+/** Half-up rounding of a nano amount to whole minor units. */
 export function nanoToMinor(nano) {
   const neg = nano < 0n;
   const abs = neg ? -nano : nano;
@@ -90,18 +76,13 @@ export function nanoToMinor(nano) {
 }
 
 /**
- * Allocates the rounded total of a set of lines across those lines so that the parts sum to
- * the whole, exactly.
+ * Allocates the rounded total of a set of lines across those lines; the parts sum to the
+ * whole exactly.
  *
- * Each input line is `{ key, nano }` where `nano` is its exact value as a BigInt. The total is
- * rounded once; each line takes its floor; the leftover minor units are handed out one at a
- * time to the lines with the largest discarded fraction.
- *
- * The tie-break is the line KEY rather than the position in the array, which makes the
- * allocation a function of the CONTENT of the partition. Under a traversal-order tie-break,
- * revaluing a partition that no price change touched could move a minor unit between lines and
- * emit a one-cent adjustment corresponding to no price change. At one cent per partition per
- * cycle that noise exceeds the real adjustments.
+ * Each line is `{ key, nano }`, `nano` being its exact value as a BigInt. The total is rounded
+ * once, each line takes its floor, and leftover minor units go to the lines with the largest
+ * discarded fraction, tie-broken on the line key. The result is a function of {key, nano} and
+ * independent of array order.
  */
 export function allocate(lines) {
   const rows = lines.map((l) => {
@@ -124,7 +105,7 @@ export function allocate(lines) {
       key: r.key,
       nano: r.nano,
       minor: Number(neg ? -floorAbs : floorAbs),
-      // discarded fraction, always compared as a positive magnitude
+      // discarded fraction, compared as a positive magnitude
       fraction: abs % NANO,
     };
   });
@@ -132,8 +113,7 @@ export function allocate(lines) {
   const allocated = parts.reduce((a, p) => a + p.minor, 0);
   let leftover = totalMinor - allocated;
 
-  // Largest discarded fraction first; the key breaks every tie, so the result is a pure
-  // function of {key, nano} and cannot depend on the order the lines arrived in.
+  // Largest discarded fraction first, tie-broken on the key.
   const order = [...parts].sort((a, b) => {
     if (a.fraction !== b.fraction) return a.fraction > b.fraction ? -1 : 1;
     return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
@@ -159,7 +139,7 @@ export function allocate(lines) {
   return { totalMinor, lines: out };
 }
 
-/** Formats minor units for display only. Never used on the rating path. */
+/** Formats minor units for display. Not used by the rating path. */
 export function formatMinor(amount, { decimals = 2, currency = '' } = {}) {
   assertMinor(amount);
   const neg = amount < 0;
