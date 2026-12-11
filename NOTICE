@@ -3,7 +3,6 @@ A generic, configurable rating engine: usage events in, charges out, with prices
 as declarative data.
 
 Copyright 2026 Pablo Kuschniroff
-Published under the name Yujin (rpaforce.com).
 
 Licensed under the Apache License, Version 2.0. See the LICENSE file in this
 distribution, or http://www.apache.org/licenses/LICENSE-2.0

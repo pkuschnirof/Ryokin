@@ -128,7 +128,7 @@ charges and adjustments, and what happens to them belongs to something else.
 
 ## License
 
-Copyright 2026 Pablo Kuschniroff, published under the name Yujin (rpaforce.com).
+Copyright 2026 Pablo Kuschniroff.
 
 Licensed under the Apache License, Version 2.0. See [`LICENSE`](LICENSE), or
 <http://www.apache.org/licenses/LICENSE-2.0>. Attribution requirements are in
