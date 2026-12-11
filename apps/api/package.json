@@ -1,0 +1,19 @@
+{
+  "name": "@ryokin/api",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "Ryokin rating engine: price-list model, naive rater and HTTP surface. No runtime dependencies.",
+  "main": "src/engine/bootstrap.js",
+  "scripts": {
+    "test": "node --test",
+    "baseline": "node src/cli/baseline.js",
+    "corpus": "node src/cli/corpus.js",
+    "rate": "node src/cli/rate.js",
+    "serve": "node src/cli/serve.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

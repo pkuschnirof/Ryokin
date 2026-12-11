@@ -1,0 +1,57 @@
+name: CI
+
+# Every push and pull request runs both batteries and builds the console. The engine has no runtime
+# dependencies, so `npm ci --ignore-scripts` is enough and there is nothing to compile for it.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci --ignore-scripts
+      - run: npm test
+
+  test-console:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci --ignore-scripts
+      - run: npm run test:web
+
+  build-console:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci --ignore-scripts
+      - run: npm run build:web
+
+  baseline:
+    # The baseline is part of CI because the finding it reports -- cost per event tracking the size
+    # of the catalogue -- is the premise of the whole project. If it ever stops being true, that is
+    # news.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci --ignore-scripts
+      - run: node apps/api/src/cli/baseline.js --subscribers 500 --events-per-sub 8 --periods 1

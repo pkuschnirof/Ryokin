@@ -1,0 +1,8 @@
+{
+  "slug": "generic",
+  "name": "Generic retail (development)",
+  "priceList": "generic-retail",
+  "unit": "unit",
+  "aggregateBy": ["product"],
+  "periods": "monthly"
+}

@@ -1,0 +1,86 @@
+{
+  "priceList": "telecom-wholesale",
+  "version": 1,
+  "recordedFrom": "2026-01-01T00:00:00Z",
+  "currency": "USD",
+  "minorDecimals": 4,
+  "negativeAdjustmentPolicy": "credit_note",
+
+  "_note": [
+    "Four decimal places, because wholesale rates are quoted per byte and two would round every",
+    "line to zero. The engine does not care: amounts are integer minor units whatever the scale,",
+    "and minorDecimals is only used for display."
+  ],
+
+  "layers": [
+    { "name": "floor", "precedence": 50 },
+    { "name": "base", "precedence": 100 },
+    { "name": "regional", "precedence": 150 },
+    { "name": "override", "precedence": 200 }
+  ],
+
+  "rules": [
+    {
+      "id": "floor-any",
+      "layer": "floor",
+      "kind": "flat",
+      "scope": {},
+      "valid": { "from": null, "to": null },
+      "unit": "unit",
+      "rate": "0.000001"
+    },
+    {
+      "id": "wholesale-data",
+      "layer": "base",
+      "kind": "graduated",
+      "scope": { "product": "data" },
+      "valid": { "from": null, "to": null },
+      "unit": "byte",
+      "tiers": [
+        { "upTo": 100000000000, "rate": "0.0000120" },
+        { "upTo": 500000000000, "rate": "0.0000090" },
+        { "upTo": null, "rate": "0.0000061" }
+      ]
+    },
+    {
+      "id": "wholesale-data-south",
+      "layer": "regional",
+      "kind": "graduated",
+      "scope": { "product": "data", "region": "south" },
+      "valid": { "from": null, "to": null },
+      "unit": "byte",
+      "tiers": [
+        { "upTo": 100000000000, "rate": "0.0000145" },
+        { "upTo": null, "rate": "0.0000105" }
+      ],
+      "_why": "Transit south costs more. It sits above base in its own layer rather than at the same precedence with a narrower scope, because two price rules that can reach one event at equal precedence are refused at load."
+    },
+    {
+      "id": "wholesale-voice",
+      "layer": "base",
+      "kind": "flat",
+      "scope": { "product": "voice" },
+      "valid": { "from": null, "to": null },
+      "unit": "second",
+      "rate": "0.00042"
+    },
+    {
+      "id": "wholesale-message",
+      "layer": "base",
+      "kind": "flat",
+      "scope": { "product": "message" },
+      "valid": { "from": null, "to": null },
+      "unit": "message",
+      "rate": "0.0180"
+    },
+    {
+      "id": "commit-data-north",
+      "layer": "base",
+      "kind": "commitment",
+      "scope": { "product": "data", "region": "north" },
+      "valid": { "from": null, "to": null },
+      "minAmountMinor": 2500000,
+      "_why": "A wholesale minimum: if the northern data partition is worth less than this, the shortfall is charged as its own line. It is scoped by product and region, both of which the telecom profile aggregates by, so it resolves against the partition unambiguously."
+    }
+  ]
+}

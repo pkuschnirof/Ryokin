@@ -1,0 +1,23 @@
+node_modules/
+dist/
+coverage/
+.nyc_output/
+
+# Environment. The engine reads no .env file; these are here so a local one cannot
+# travel by accident.
+.env
+.env.local
+.env.*.local
+
+# Editor and OS
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.idea/
+.vscode/
+
+# Local working directories
+.tmp/
+tmp/
+*.log

@@ -1,0 +1,18 @@
+{
+  "slug": "telecom",
+  "name": "Telecom wholesale",
+  "priceList": "telecom-wholesale",
+  "unit": "byte",
+  "aggregateBy": ["product", "region"],
+  "periods": "monthly",
+  "_why": [
+    "A second vertical, and the only thing that differs is this file and the price list it names.",
+    "Nothing in the engine branches on the vertical; there is no reference to telecom anywhere in",
+    "src/.",
+    "",
+    "Note what aggregateBy does: here a partition is subscriber x period x product x region, so a",
+    "subscriber who consumes in two regions has two running aggregates and two tier ladders. Under",
+    "the generic profile, which aggregates by product alone, the same events would form one. The",
+    "aggregation is the tariff's decision, not the engine's."
+  ]
+}

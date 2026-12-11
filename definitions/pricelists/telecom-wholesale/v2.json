@@ -1,0 +1,99 @@
+{
+  "priceList": "telecom-wholesale",
+  "version": 2,
+  "recordedFrom": "2026-03-01T00:00:00Z",
+  "currency": "USD",
+  "minorDecimals": 4,
+  "negativeAdjustmentPolicy": "credit_note",
+
+  "_note": [
+    "A retroactive change in the other direction: the northern commitment was negotiated DOWN,",
+    "with effect from January. Partitions that were charged a shortfall are now worth less, so",
+    "each one owes a credit note -- and partitions that reached the commitment on their own are",
+    "worth exactly the same and must emit NOTHING.",
+    "",
+    "That second half is the part a selector gets wrong. A correction to the commitment rule",
+    "reaches every northern data partition by scope, but it only changes the valuation of the ones",
+    "that actually fell short. Selecting by scope alone over-selects; the programme asks for the",
+    "selected set to be exactly the set whose valuation changes, with the over-selection reported",
+    "as a number rather than left as an impression."
+  ],
+
+  "layers": [
+    { "name": "floor", "precedence": 50 },
+    { "name": "base", "precedence": 100 },
+    { "name": "regional", "precedence": 150 },
+    { "name": "override", "precedence": 200 }
+  ],
+
+  "rules": [
+    {
+      "id": "floor-any",
+      "layer": "floor",
+      "kind": "flat",
+      "scope": {},
+      "valid": { "from": null, "to": null },
+      "unit": "unit",
+      "rate": "0.000001"
+    },
+    {
+      "id": "wholesale-data",
+      "layer": "base",
+      "kind": "graduated",
+      "scope": { "product": "data" },
+      "valid": { "from": null, "to": null },
+      "unit": "byte",
+      "tiers": [
+        { "upTo": 100000000000, "rate": "0.0000120" },
+        { "upTo": 500000000000, "rate": "0.0000090" },
+        { "upTo": null, "rate": "0.0000061" }
+      ]
+    },
+    {
+      "id": "wholesale-data-south",
+      "layer": "regional",
+      "kind": "graduated",
+      "scope": { "product": "data", "region": "south" },
+      "valid": { "from": null, "to": null },
+      "unit": "byte",
+      "tiers": [
+        { "upTo": 100000000000, "rate": "0.0000145" },
+        { "upTo": null, "rate": "0.0000105" }
+      ]
+    },
+    {
+      "id": "wholesale-voice",
+      "layer": "base",
+      "kind": "flat",
+      "scope": { "product": "voice" },
+      "valid": { "from": null, "to": null },
+      "unit": "second",
+      "rate": "0.00042"
+    },
+    {
+      "id": "wholesale-message",
+      "layer": "base",
+      "kind": "flat",
+      "scope": { "product": "message" },
+      "valid": { "from": null, "to": null },
+      "unit": "message",
+      "rate": "0.0180"
+    },
+    {
+      "id": "commit-data-north",
+      "layer": "base",
+      "kind": "commitment",
+      "scope": { "product": "data", "region": "north" },
+      "valid": { "from": null, "to": "2026-01-01T00:00:00Z" },
+      "minAmountMinor": 2500000
+    },
+    {
+      "id": "commit-data-north-renegotiated",
+      "layer": "base",
+      "kind": "commitment",
+      "scope": { "product": "data", "region": "north" },
+      "valid": { "from": "2026-01-01T00:00:00Z", "to": null },
+      "minAmountMinor": 1800000
+    }
+  ]
+}

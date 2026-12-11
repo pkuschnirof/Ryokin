@@ -1,0 +1,92 @@
+{
+  "priceList": "generic-retail",
+  "version": 1,
+  "recordedFrom": "2026-01-01T00:00:00Z",
+  "currency": "USD",
+  "minorDecimals": 2,
+  "negativeAdjustmentPolicy": "credit_note",
+
+  "_note": [
+    "A version RESTATES the whole price list. It does not patch the previous one.",
+    "That is what makes 'what did the list say about February, as we knew it in March' a",
+    "question with an answer, and it is why recordedFrom is on the version and validity",
+    "windows are on the rules: the two axes of time are kept apart on purpose."
+  ],
+
+  "layers": [
+    { "name": "floor", "precedence": 50 },
+    { "name": "base", "precedence": 100 },
+    { "name": "override", "precedence": 200 },
+    { "name": "campaign", "precedence": 300 }
+  ],
+
+  "rules": [
+    {
+      "id": "floor-any",
+      "layer": "floor",
+      "kind": "flat",
+      "scope": {},
+      "valid": { "from": null, "to": null },
+      "unit": "unit",
+      "rate": "0.000001",
+      "_why": "Catch-all so no event can go unpriced. It sits in its own layer because a rule with an empty scope reaches every event, and at the same precedence as any other price rule it would be an unresolvable tie."
+    },
+    {
+      "id": "base-data",
+      "layer": "base",
+      "kind": "graduated",
+      "scope": { "product": "data" },
+      "valid": { "from": null, "to": null },
+      "unit": "byte",
+      "tiers": [
+        { "upTo": 1000000000, "rate": "0.0000005" },
+        { "upTo": null, "rate": "0.0000003" }
+      ],
+      "_why": "Tier bounds are CUMULATIVE quantities over the partition, not per event. The charge for an event therefore depends on everything before it in canonical order."
+    },
+    {
+      "id": "base-voice",
+      "layer": "base",
+      "kind": "flat",
+      "scope": { "product": "voice" },
+      "valid": { "from": null, "to": null },
+      "unit": "second",
+      "rate": "0.0833"
+    },
+    {
+      "id": "base-message",
+      "layer": "base",
+      "kind": "flat",
+      "scope": { "product": "message" },
+      "valid": { "from": null, "to": null },
+      "unit": "message",
+      "rate": "5"
+    },
+    {
+      "id": "allow-voice-1800",
+      "layer": "base",
+      "kind": "allowance",
+      "scope": { "product": "voice" },
+      "valid": { "from": null, "to": null },
+      "unit": "second",
+      "freeUnits": 1800,
+      "_why": "Granted per partition, so it is resolved once against the partition and not per event. Free units do not consume tier capacity."
+    },
+    {
+      "id": "cap-data-20000",
+      "layer": "base",
+      "kind": "cap",
+      "scope": { "product": "data" },
+      "valid": { "from": null, "to": null },
+      "maxAmountMinor": 20000
+    },
+    {
+      "id": "commit-data-100",
+      "layer": "base",
+      "kind": "commitment",
+      "scope": { "product": "data" },
+      "valid": { "from": null, "to": null },
+      "minAmountMinor": 100
+    }
+  ]
+}

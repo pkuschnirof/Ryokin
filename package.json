@@ -1,0 +1,33 @@
+{
+  "name": "ryokin",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Ryokin -- a generic, configurable rating engine. Usage events in, charges out; prices are declarative data, not code. One instance per operator, same code, vertical in a profile.",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "npm --workspace apps/api test",
+    "test:web": "npm --workspace apps/web test",
+    "test:all": "npm --workspace apps/api test && npm --workspace apps/web test",
+    "baseline": "node apps/api/src/cli/baseline.js",
+    "corpus": "node apps/api/src/cli/corpus.js",
+    "serve": "node apps/api/src/cli/serve.js",
+    "dev:web": "npm --workspace apps/web run dev",
+    "build:web": "npm --workspace apps/web run build",
+    "rate": "node apps/api/src/cli/rate.js"
+  },
+  "keywords": [
+    "rating",
+    "charging",
+    "tariff",
+    "price-list",
+    "bitemporal",
+    "metering"
+  ]
+}
